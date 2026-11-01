@@ -1,0 +1,6 @@
+@extends('layouts.app')
+@section('title', 'Phiếu lương của tôi')
+@section('content')
+<div class="page-heading"><div><p class="eyebrow">Thu nhập cá nhân</p><h1>Phiếu lương của tôi</h1><p class="muted">Xem các khoản thu nhập và khấu trừ trong kỳ đã phát hành.</p></div><form method="GET" class="actions"><label for="year">Năm</label><input type="number" id="year" name="year" min="2000" max="2100" value="{{ request('year') }}" placeholder="Tất cả"><button>Lọc</button></form></div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Kỳ lương</th><th>Thu nhập</th><th>Khấu trừ</th><th>Thực nhận</th><th>Phiếu lương</th></tr></thead><tbody>@forelse($danhSach as $phieu)<tr><td><strong>{{ sprintf('%02d/%d', $phieu->period_month, $phieu->period_year) }}</strong></td><td>{{ number_format($phieu->gross_salary, 0, ',', '.') }} ₫</td><td>{{ number_format($phieu->tax + $phieu->insurance + $phieu->other_deductions, 0, ',', '.') }} ₫</td><td><strong>{{ number_format($phieu->net_salary, 0, ',', '.') }} ₫</strong></td><td><a href="{{ route('portal.payslips.show', $phieu) }}">Xem chi tiết →</a></td></tr>@empty<tr><td colspan="5" class="empty">Chưa có phiếu lương đã phát hành trong khoảng đã chọn.</td></tr>@endforelse</tbody></table></div>@include('partials.phan-trang', ['paginator' => $danhSach])</div>
+@endsection

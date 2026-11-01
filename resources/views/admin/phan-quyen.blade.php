@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('title', 'Vai trò & phân quyền')
+@section('content')
+<p class="eyebrow">Quản trị / Truy cập</p><h1>Vai trò & phân quyền</h1><p class="muted">Phạm vi truy cập đang áp dụng. Cấp vai trò cho từng tài khoản trong mục Tài khoản.</p>
+<div class="stats section"><section class="panel"><p class="eyebrow">01 / Employee</p><h2>Nhân viên</h2><p class="muted">Xem hồ sơ, bảng công, gửi đơn nghỉ và xem phiếu lương cá nhân.</p></section><section class="panel"><p class="eyebrow">02 / HR Manager</p><h2>Quản lý nhân sự</h2><p class="muted">Quản lý hồ sơ nhân viên, phòng ban, theo dõi công và yêu cầu nghỉ phép.</p></section><section class="panel"><p class="eyebrow">03 / Payroll / Admin</p><h2>Quản trị viên</h2><p class="muted">Tính, kiểm tra, chốt lương; quản lý tài khoản, vai trò, cấu hình và nhật ký.</p></section></div>
+<section class="panel section"><h2>Ma trận quyền</h2><div class="table-wrap"><table><thead><tr><th>Chức năng</th><th>Nhân viên</th><th>HR Manager</th><th>Payroll / Admin</th></tr></thead><tbody>
+@foreach([['Hồ sơ, công, phép, phiếu lương cá nhân','Cá nhân','Cá nhân','Cá nhân'],['Hồ sơ nhân viên','Không','Xem; thêm/sửa tài khoản Employee','Tra cứu tài khoản'],['Phòng ban','Không','Xem / thêm / sửa','Không'],['Công toàn công ty','Không','Tra cứu / bổ sung / điều chỉnh / xuất CSV','Không'],['Đơn nghỉ phép toàn công ty','Không','Tra cứu / duyệt / từ chối (không tự duyệt)','Không'],['Bảng lương toàn công ty','Không','Không','Tính / điều chỉnh / kiểm tra / chốt'],['Vai trò và cấu hình','Không','Không','Xem / thay đổi']] as $dong)<tr>@foreach($dong as $o)<td>{{ $o }}</td>@endforeach</tr>@endforeach
+</tbody></table></div><p class="hint section">Quyền được kiểm tra tại máy chủ ở mỗi yêu cầu. Admin quản lý vai trò qua mục Tài khoản; không tự gỡ quyền hoặc khóa Admin của chính mình.</p></section>
+@endsection

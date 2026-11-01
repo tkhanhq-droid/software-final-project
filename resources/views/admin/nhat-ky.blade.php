@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title','Nhật ký thao tác')
+@section('content')
+<p class="eyebrow">Admin / Theo dõi</p><h1>Nhật ký thao tác</h1><section class="panel"><form class="filters" method="GET"><div><label for="q">Lọc thao tác</label><input id="q" name="q" value="{{ request('q') }}" placeholder="leave, attendance, payroll…"></div><button>Lọc</button></form><div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Đối tượng</th><th>Chi tiết</th></tr></thead><tbody>@forelse($danhSach as $item)<tr><td>{{ $item->created_at }}</td><td>{{ $item->actor_name??'Hệ thống' }}</td><td>{{ $item->action }}</td><td>{{ $item->subject }}</td><td><details><summary>Xem</summary><pre class="wrap-text">{{ json_encode(json_decode($item->detail,true),JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT) }}</pre></details></td></tr>@empty<tr><td colspan="5" class="empty">Chưa có thao tác phù hợp.</td></tr>@endforelse</tbody></table></div>@include('partials.phan-trang',['paginator'=>$danhSach])</section>
+@endsection
