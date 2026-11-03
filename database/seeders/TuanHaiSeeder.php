@@ -28,9 +28,10 @@ class TuanHaiSeeder extends Seeder
         // Chỉ thêm dữ liệu nghiệp vụ cho tài khoản demo, không đụng tài khoản khác.
         $demo = NhanVien::whereIn('email', ['employee@example.com', 'hr@example.com', 'payroll@example.com', 'demo1@example.com', 'demo2@example.com', 'demo3@example.com', 'demo4@example.com', 'demo5@example.com', 'demo6@example.com'])->get();
         foreach ($demo as $nv) {
-            for ($i = 0; $i < 12; $i++) {
+            // Chỉ tạo công cho ngày đã qua và không trước ngày vào làm.
+            for ($i = 1; $i <= 12; $i++) {
                 $ngay = now()->subDays($i);
-                if ($ngay->isWeekend()) continue;
+                if ($ngay->isWeekend() || ($nv->hire_date && $ngay->toDateString() < $nv->hire_date->toDateString())) continue;
                 ChamCong::firstOrCreate(['employee_id' => $nv->id, 'work_date' => $ngay->toDateString()], [
                     'check_in' => $ngay->copy()->setTime(8, 0), 'check_out' => $ngay->copy()->setTime(17, 0), 'total_hours' => 8,
                 ]);

@@ -21,7 +21,7 @@ Phép năm mặc định 12 ngày/năm, tính thứ Hai–thứ Sáu, không c�
 
 ## Admin
 
-1. Đặt số ngày công chuẩn và giờ/ngày trong Cấu hình hệ thống.
+1. Đặt giờ ca, giờ nghỉ trưa và mức thưởng chuyên cần trong Cấu hình hệ thống. Ngày chuẩn tự đếm thứ Hai–thứ Sáu của tháng.
 2. Vào Bảng lương, chọn tháng và tạo kỳ.
 3. Tính lương; nếu có bản ghi thiếu giờ vào/ra, nhờ HR bổ sung rồi tính lại.
 4. Xem chi tiết từng nhân viên, nhập phụ cấp, thưởng và các khoản khấu trừ kèm ghi chú.
@@ -32,20 +32,29 @@ Kỳ lương chuyển qua `DRAFT → CALCULATED → REVIEWED → FINALIZED`. Tha
 
 Admin còn có thể đổi vai trò, khóa/mở khóa và đặt lại mật khẩu tài khoản. Không tự gỡ quyền Admin hoặc khóa mình, không loại bỏ HR/Admin hoạt động cuối cùng. Mật khẩu hoặc quyền thay đổi sẽ vô hiệu hóa phiên đăng nhập cũ. Nhật ký ghi các thao tác nghiệp vụ, không ghi mật khẩu.
 
-## Công thức lương
+## Công thức lương (cập nhật 03/11/2026)
 
 ```text
-Ngày công quy đổi = tổng giờ được tính / số giờ chuẩn mỗi ngày
-Lương theo công = lương cơ bản × ngày công quy đổi / ngày công chuẩn
-Tổng thu nhập = lương theo công + phụ cấp + thưởng
+Ngày chuẩn = số ngày thứ Hai–thứ Sáu trong tháng
+Giờ hưởng lương = giờ làm trong ca (loại nghỉ trưa) + giờ phép năm đã duyệt
+Lương theo công = làm tròn đồng(lương cơ bản × giờ hưởng lương / (ngày chuẩn × giờ chuẩn/ngày))
+Tổng thu nhập = lương theo công + phụ cấp + thưởng chuyên cần + thưởng khác
 Thực nhận = tổng thu nhập − thuế − bảo hiểm − khấu trừ khác
 ```
 
-Ngày công được làm tròn 2 số thập phân và không vượt ngày chuẩn. Mỗi ngày tối đa số giờ chuẩn. Phép năm đã duyệt vào ngày làm việc được tính một ngày công; ngày vừa có công vừa có phép không tính hai lần. Chỉ tính thứ Hai–thứ Sáu từ ngày vào làm. Tiền làm tròn đến đồng; tổng khấu trừ không vượt tổng thu nhập.
+Mặc định ca 08:00–17:00, nghỉ trưa 12:00–13:00, 8 giờ/ngày. Lấy giao của giờ vào/ra với hai khoảng làm việc; không lấy `total_hours` cũ để tính lương mới. Chấm 08:00–16:00 chỉ có 7 giờ trong ca. Không tự cộng OT hoặc bù đi muộn bằng giờ ngoài ca.
 
-Mặc định 26 ngày và 8 giờ/ngày là tham số bài tập, có thể chỉnh trước khi tạo kỳ. Thuế, bảo hiểm nhập tay; không phải bộ tính thuế theo pháp luật. Chưa tính OT, ca đêm, giờ nghỉ trưa tự động và ngày lễ.
+Phép năm đã duyệt hưởng đủ lương, không tính hai lần nếu cùng ngày có công. Nghỉ không lương và nghỉ ốm đã duyệt không trả lương công ty trong chính sách này; trợ cấp BHXH chưa xử lý. Ngày không có công và không có phép đã duyệt ghi “Vắng chưa có phép được duyệt”, cần HR đối chiếu. Bản ghi thiếu giờ vào/ra chặn tính. Công trùng nghỉ không lương/nghỉ ốm chặn tính để HR giải quyết. Đơn đang chờ duyệt chặn bước kiểm tra lương.
 
-Ví dụ: lương cơ bản 26.000.000, 26 ngày chuẩn, 2 ngày công quy đổi → lương theo công 2.000.000. Phụ cấp 100.000, thưởng 200.000, tổng khấu trừ 200.000 → thực nhận 2.100.000.
+Chuyên cần mặc định 500.000đ, có thể cấu hình hoặc nhập 0 để tắt. Chỉ trả sau khi tháng kết thúc, nhân viên làm từ ngày làm việc đầu tiên của tháng và đủ toàn bộ công hưởng lương. Phép năm đã duyệt bảo toàn thưởng; thiếu giờ, nghỉ không lương, nghỉ ốm hoặc vắng làm mất điều kiện thưởng. Không phạt thêm vào lương cho ngày thiếu công.
+
+Tháng đang chạy chỉ tính những ngày đã kết thúc ca; chưa tính ngày tương lai, chưa trả chuyên cần. Người vào làm giữa tháng chỉ tính từ ngày vào làm và không hưởng thưởng cả tháng. Ngày công hiển thị làm tròn 2 số, nhưng tiền tính bằng tổng giây trước khi làm tròn, tránh sai tiền ở ngày làm lẻ.
+
+Kỳ mới lưu bản chụp chính sách. Kỳ mở đã có: chọn **Áp dụng cấu hình hiện tại & tính lại** để nâng cấp hoặc cập nhật chính sách. Thao tác giữ các khoản nhập tay, có nhật ký và thực hiện trong giao dịch; gặp lỗi thì giữ nguyên dữ liệu trước đó. Kỳ đã chốt giữ nguyên cả chính sách lẫn số tiền.
+
+Ví dụ tháng 06/2026 có 22 ngày chuẩn: lương 22.000.000đ, đủ công → 22.500.000đ trước phụ cấp, thưởng khác và khấu trừ. Một ngày phép năm đã duyệt vẫn 22.500.000đ; một ngày nghỉ không lương hoặc vắng chưa có phép → 21.000.000đ. Xem chi tiết và kịch bản demo ở [Chính sách tính lương](09_CHINH_SACH_TINH_LUONG.md).
+
+Chưa có lịch lễ/nghỉ bù, tăng ca, ca đêm, nghỉ riêng hưởng lương hoặc tự tính thuế/BHXH. Đây là chính sách nội bộ mô phỏng cho bài làm, chưa phải hệ thống bao phủ đầy đủ pháp luật lao động.
 
 ## Chạy thử liên thông
 
@@ -56,9 +65,9 @@ Ví dụ: lương cơ bản 26.000.000, 26 ngày chuẩn, 2 ngày công quy đ�
 5. HR kiểm tra/bổ sung công; Admin tạo kỳ tháng hiện tại, tính và xem các khoản. Tháng đang diễn ra chỉ cho xem trước, chưa chốt.
 6. Nhân viên xem/in một phiếu lương mẫu đã phát hành. Thử đổi ID sang phiếu của người khác phải bị từ chối.
 
-## Đối chiếu bằng phpMyAdmin
+## Đối chiếu cơ sở dữ liệu
 
-Bật Apache và MySQL, mở http://localhost/phpmyadmin/, chọn database trong `.env` (máy đang dùng: `hr_payroll_web`). Gửi hoặc xử lý đơn trên website rồi tải lại bảng `pto_requests` để kiểm tra.
+Máy hiện tại dùng SQLite tại `database/database.sqlite`, không cần bật MySQL. Dùng `php artisan db:show` để xem danh sách bảng hoặc công cụ xem SQLite. Chỉ dùng phpMyAdmin nếu đã cấu hình dự án sang MySQL.
 
 | Bảng | Dữ liệu |
 |---|---|

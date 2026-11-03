@@ -7,10 +7,14 @@
 @if(!$ky)<form method="POST" action="{{ route('payroll.periods.store') }}">@csrf<input type="hidden" name="month" value="{{ $thang }}"><p>Chưa tạo kỳ này. Tạo kỳ để lấy thông số công chuẩn từ cấu hình.</p><button>Tạo kỳ {{ $thang }}</button></form>
 @else
 <p><span class="badge {{ $ky->status==='FINALIZED'?'':'pending' }}">{{ $nhanTrangThai[$ky->status] }}</span> · {{ $ky->standard_days }} ngày chuẩn · {{ $ky->hours_per_day }} giờ/ngày</p>
-@if($ky->status!=='FINALIZED')<div class="actions section"><form method="POST" action="{{ route('payroll.periods.calculate',$ky->id) }}" data-confirm="Tính lại công và lương cơ bản cho kỳ này? Các khoản điều chỉnh đã nhập được giữ lại.">@csrf<button>Tính / tính lại lương</button></form>
-@if($ky->status==='CALCULATED')<form method="POST" action="{{ route('payroll.periods.review',$ky->id) }}" data-confirm="Bạn đã đối chiếu công, phép và các khoản tiền của kỳ này?">@csrf<button class="secondary">Xác nhận đã kiểm tra</button></form>@endif
-@if($ky->status==='REVIEWED')<form method="POST" action="{{ route('payroll.periods.finalize',$ky->id) }}" data-confirm="Chốt kỳ và phát hành phiếu? Sau khi chốt, công/phép và bảng lương của kỳ sẽ bị khóa.">@csrf<button>Chốt & phát hành</button></form>@endif</div>
-<p class="hint">Công thức: lương cơ bản × ngày công quy đổi / ngày chuẩn + phụ cấp + thưởng − thuế − bảo hiểm − khấu trừ khác. Chỉ chốt sau khi tháng kết thúc. Nếu công/phép hoặc hồ sơ lương thay đổi, cần tính và kiểm tra lại.</p>
+@if($ky->status!=='FINALIZED')
+@if(!$ky->policy_snapshot)<p class="notice">Kỳ này đang dùng quy tắc cũ (ngày chuẩn cố định, chưa trừ nghỉ trưa và chưa có chuyên cần). Áp dụng cấu hình hiện tại để chuyển sang công thức mới.</p>@endif
+<form method="POST" action="{{ route('payroll.periods.policy',$ky->id) }}">@csrf<button class="secondary">Áp dụng cấu hình hiện tại &amp; tính lại</button></form>
+@if($ky->status==='DRAFT')<p class="notice">Cần tính lại. Các số tiền đang hiển thị có thể là kết quả cũ.</p>@endif
+<div class="actions section"><form method="POST" action="{{ route('payroll.periods.calculate',$ky->id) }}">@csrf<button>Tính / tính lại lương</button></form>
+@if($ky->status==='CALCULATED')<form method="POST" action="{{ route('payroll.periods.review',$ky->id) }}">@csrf<button class="secondary">Xác nhận đã kiểm tra</button></form>@endif
+@if($ky->status==='REVIEWED')<form method="POST" action="{{ route('payroll.periods.finalize',$ky->id) }}">@csrf<button>Chốt & phát hành</button></form>@endif</div>
+<p class="hint">Thực nhận = lương theo công + phụ cấp + thưởng chuyên cần + thưởng khác − thuế − bảo hiểm − khấu trừ khác. Quy tắc mới tính theo giờ trong ca, trừ nghỉ trưa; phép năm được hưởng lương. Chuyên cần chỉ xét khi tháng kết thúc. Chỉ chốt sau khi tháng kết thúc. Nếu công/phép hoặc hồ sơ lương thay đổi, cần tính và kiểm tra lại.</p>
 @else
 <p class="notice">Kỳ đã chốt. Nhân viên xem được phiếu lương đã phát hành; dữ liệu kỳ được khóa.</p>
 <a class="button secondary" href="{{ route('payroll.periods.export', $ky->id) }}">Tải CSV đã chốt</a>

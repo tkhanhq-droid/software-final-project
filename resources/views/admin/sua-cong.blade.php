@@ -24,7 +24,7 @@
     <button type="submit">Tải dữ liệu công</button>
 </form>
 @if($nhanVienChon)
-<form class="panel section" method="POST" action="{{ route('hr.attendance.store') }}" data-confirm="Lưu điều chỉnh công và thông báo cho nhân viên?">
+<form class="panel section" method="POST" action="{{ route('hr.attendance.store') }}">
     @csrf
     {{-- Cặp nhân viên/ngày đã tải giữ cố định trong form lưu. Đổi lựa chọn ở trên rồi tải lại. --}}
     <input type="hidden" name="employee_id" value="{{ $nhanVienChon->id }}">
@@ -50,7 +50,7 @@
         <textarea id="reason" name="reason" minlength="3" maxlength="1000" required @error('reason') aria-invalid="true" aria-describedby="reason-error" @enderror>{{ old('reason') }}</textarea>
         @error('reason')<p class="error" id="reason-error">{{ $message }}</p>@enderror
     </div>
-    <p class="hint">Một ca trong cùng ngày; tổng giờ là khoảng thời gian giữa giờ vào và giờ ra. Ngày thuộc kỳ lương đã chốt không được sửa. Mọi thay đổi đều lưu người thực hiện và lý do.</p>
+    <p class="hint">Một ca trong cùng ngày; tổng giờ ghi nhận là khoảng thời gian giữa giờ vào và giờ ra. Lương theo quy tắc mới chỉ tính giờ trong ca và loại nghỉ trưa. Ngày thuộc kỳ lương đã chốt không được sửa. Mọi thay đổi đều lưu người thực hiện và lý do.</p>
     <button type="submit">Lưu công</button>
 </form>
 @else

@@ -10,6 +10,7 @@ Bản này được chuẩn hóa từ source website và bộ khung Laravel đã
 - Xem **`docs/03_DANH_GIA_VA_CONG_VIEC_TIEP_THEO.md`** để nắm những gì đã làm, còn thiếu và kế hoạch tiếp.
 - Xem **`docs/04_CO_SO_DU_LIEU_VA_BAO_MAT.md`** để hiểu các bảng, mức bảo mật và giới hạn của chương trình.
 - Xem **`docs/08_CHUC_NANG_VA_DEMO.md`** cho quy trình nghiệp vụ đã có trong phiên bản website.
+- Xem **`docs/09_CHINH_SACH_TINH_LUONG.md`** cho công thức theo lịch tháng, nghỉ trưa, phép năm và thưởng chuyên cần (03/11/2026).
 
 ## Tính năng hiện có
 
@@ -47,7 +48,7 @@ php artisan route:list --except-vendor
 php artisan test
 ```
 
-**Tình trạng kiểm chứng ở môi trường xử lý:** kiểm tra cú pháp PHP và khởi tạo danh sách 61 route thành công. PHPUnit **chưa chạy được tại đây** do máy xử lý thiếu các PHP extensions `dom`, `mbstring`, `xmlwriter` và driver SQLite. Vì vậy **không được coi 74 hàm test là 74 test đã Pass**. Chạy lại trên XAMPP PHP đã bật các extension và lưu ảnh/kết quả trước khi nộp.
+**Kiểm chứng ngày 03/11/2026 trên PHP 8.2/XAMPP:** toàn bộ 85 kiểm thử đạt (763 assertions), dùng SQLite trong bộ nhớ. Đã kiểm tra HTTP các trang cấu hình, bảng lương, chi tiết tính công và kỳ lịch sử. Kiểm thử bao gồm đủ công, các loại phép, thiếu giờ, làm tròn, chuyên cần, chính sách theo kỳ, xuất CSV và phân quyền.
 
 ## Những gì không đưa vào bản ZIP
 

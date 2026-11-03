@@ -7,7 +7,7 @@
 @foreach($soDuTheoNam as $soDu) @include('partials.so-du-phep') @endforeach
 <section class="panel section"><h2>Kết quả xử lý</h2>
 @if($don->status === 'PENDING' && $don->employee_id !== auth()->id())
-<form method="POST" action="{{ route('hr.leave.review', $don) }}" data-review-confirm>@csrf @method('PUT')
+<form method="POST" action="{{ route('hr.leave.review', $don) }}">@csrf @method('PUT')
 <div class="field"><label for="decision">Quyết định *</label><select name="decision" id="decision" required><option value="">Chọn quyết định</option><option value="APPROVED" @selected(old('decision') === 'APPROVED')>Duyệt đơn</option><option value="REJECTED" @selected(old('decision') === 'REJECTED')>Từ chối</option></select></div>
 <div class="field"><label for="review_note">Ghi chú / lý do từ chối</label><textarea name="review_note" id="review_note" rows="3" maxlength="1000" aria-describedby="note-help">{{ old('review_note') }}</textarea><p class="hint" id="note-help">Bắt buộc khi từ chối. Nhân viên sẽ thấy nội dung này.</p></div>
 <button type="submit">Xác nhận xử lý</button><p class="hint section">Khi duyệt phép năm, hệ thống kiểm tra số dư và trừ đúng số ngày làm việc của từng năm. Đơn đã xử lý không được duyệt lại.</p>
@@ -18,5 +18,5 @@
 @include('partials.ket-qua-don')
 @endif
 </section>
-@if(in_array($don->status,['PENDING','APPROVED']) && $don->employee_id!==auth()->id())<section class="panel section"><h2>Hủy đơn / hoàn phép</h2><form method="POST" action="{{ route('hr.leave.cancel',$don) }}" data-confirm="Hủy đơn này? Phép năm đã duyệt sẽ được hoàn lại.">@csrf<div class="field"><label for="cancel_reason">Lý do hủy</label><textarea id="cancel_reason" name="reason" minlength="3" maxlength="1000" required>{{ old('reason') }}</textarea></div><button class="secondary">Hủy đơn và cập nhật số dư</button></form></section>@endif
+@if(in_array($don->status,['PENDING','APPROVED']) && $don->employee_id!==auth()->id())<section class="panel section"><h2>Hủy đơn / hoàn phép</h2><form method="POST" action="{{ route('hr.leave.cancel',$don) }}">@csrf<div class="field"><label for="cancel_reason">Lý do hủy</label><textarea id="cancel_reason" name="reason" minlength="3" maxlength="1000" required>{{ old('reason') }}</textarea></div><button class="secondary">Hủy đơn và cập nhật số dư</button></form></section>@endif
 @endsection

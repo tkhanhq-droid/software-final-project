@@ -2,7 +2,7 @@
 @section('title', $nhanVien->exists ? 'Cập nhật nhân viên' : 'Thêm nhân viên')
 @section('content')
 <p class="eyebrow">Quản trị / Nhân sự</p><h1>{{ $nhanVien->exists ? 'Cập nhật nhân viên' : 'Thêm nhân viên' }}</h1><p class="muted">Thông tin hồ sơ và tài khoản truy cập. Các trường có dấu * là bắt buộc.</p>
-<section class="panel"><form method="POST" action="{{ $nhanVien->exists ? route('hr.employees.update', $nhanVien) : route('hr.employees.store') }}" data-confirm-inactive>@csrf @if($nhanVien->exists) @method('PUT') @endif
+<section class="panel"><form method="POST" action="{{ $nhanVien->exists ? route('hr.employees.update', $nhanVien) : route('hr.employees.store') }}">@csrf @if($nhanVien->exists) @method('PUT') @endif
 <h2>Thông tin nhân viên</h2><div class="grid">
 @foreach(['employee_code' => ['Mã nhân viên', 'text'], 'full_name' => ['Họ và tên', 'text'], 'email' => ['Email', 'email'], 'position' => ['Chức vụ', 'text'], 'hire_date' => ['Ngày vào làm', 'date'], 'base_salary' => ['Lương cơ bản (VND)', 'number']] as $ten => [$nhan, $loai])
 <div class="field"><label for="{{ $ten }}">{{ $nhan }} *</label><input id="{{ $ten }}" name="{{ $ten }}" type="{{ $loai }}" value="{{ old($ten, $ten === 'hire_date' ? $nhanVien->hire_date?->format('Y-m-d') : $nhanVien->$ten) }}" required @if($loai === 'number') min="0" max="999999999999.99" step="0.01" @endif @error($ten) aria-invalid="true" aria-describedby="{{ $ten }}-error" @enderror>@error($ten)<p class="error" id="{{ $ten }}-error">{{ $message }}</p>@enderror</div>

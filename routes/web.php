@@ -74,6 +74,7 @@ Route::middleware(['auth', 'employee.active'])->group(function () {
         Route::post('/periods',[LuongController::class,'tao'])->name('periods.store');
         Route::get('/periods/{id}/export',[LuongController::class,'xuat'])->whereNumber('id')->name('periods.export');
         Route::post('/periods/{id}/calculate',[LuongController::class,'tinh'])->whereNumber('id')->name('periods.calculate');
+        Route::post('/periods/{id}/policy',[LuongController::class,'chinhSach'])->whereNumber('id')->name('periods.policy');
         Route::post('/periods/{id}/review',[LuongController::class,'duyet'])->whereNumber('id')->name('periods.review');
         Route::post('/periods/{id}/finalize',[LuongController::class,'chot'])->whereNumber('id')->name('periods.finalize');
         Route::get('/payrolls/{bangLuong}',[LuongController::class,'chiTiet'])->whereNumber('bangLuong')->name('payrolls.show');

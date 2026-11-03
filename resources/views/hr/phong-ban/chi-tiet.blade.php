@@ -20,5 +20,5 @@
         </table></div>
         @include('partials.phan-trang', ['paginator' => $danhSachNhanVien])
     </section>
-@if($danhSachNhanVien->total()===0)<form class="section" method="POST" action="{{ route('hr.departments.destroy',$phongBan) }}" data-confirm="Xóa phòng ban trống này?">@csrf @method('DELETE')<button class="secondary">Xóa phòng ban trống</button></form>@endif
+@if($danhSachNhanVien->total()===0)<form class="section" method="POST" action="{{ route('hr.departments.destroy',$phongBan) }}">@csrf @method('DELETE')<button class="secondary">Xóa phòng ban trống</button></form>@endif
 @endsection

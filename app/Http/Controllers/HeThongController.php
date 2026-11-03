@@ -34,9 +34,15 @@ class HeThongController extends Controller
     public function cauHinh() { return view('admin.cau-hinh',['settings'=>DB::table('system_settings')->pluck('value','key')]); }
     public function luuCauHinh(Request $r)
     {
-        $data=$r->validate(['company_name'=>'required|string|max:100','standard_days'=>'required|integer|min:1|max:31','hours_per_day'=>'required|numeric|min:1|max:12|decimal:0,2']);
+        $data=$r->validate(['company_name'=>'required|string|max:100',
+            'shift_start'=>'required|date_format:H:i','break_start'=>'required|date_format:H:i|after:shift_start',
+            'break_end'=>'required|date_format:H:i|after_or_equal:break_start','shift_end'=>'required|date_format:H:i|after:break_end',
+            'attendance_bonus'=>'required|numeric|min:0|max:99999999999|decimal:0,2']);
+        $hours=\App\Services\ChinhSachLuong::giayMotNgay($data)/3600;
+        NghiepVu::check($hours>=1 && $hours<=8,'Tổng thời gian làm việc thường trong ngày phải từ 1 đến 8 giờ (không gồm nghỉ trưa).');
+        $data['hours_per_day']=(string)$hours;
         NghiepVu::transaction(function() use($data,$r) {
-            foreach($data as $key=>$value) DB::table('system_settings')->where('key',$key)->update(['value'=>(string)$value]);
+            foreach($data as $key=>$value) DB::table('system_settings')->updateOrInsert(['key'=>$key],['value'=>(string)$value]);
             NghiepVu::log($r->user()->id,'settings.update','system',$data);
         });
         return back()->with('success','Đã lưu cấu hình. Thông số công áp dụng cho kỳ lương tạo mới.');

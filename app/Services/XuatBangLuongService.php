@@ -23,13 +23,15 @@ class XuatBangLuongService
             try {
                 // BOM giúp phần mềm bảng tính nhận tiếng Việt UTF-8.
                 fwrite($f, "\xEF\xBB\xBF");
-                fputcsv($f, ['Kỳ lương', 'Mã NV', 'Họ tên', 'Ngày công', 'Lương cơ bản', 'Lương theo công', 'Phụ cấp', 'Thưởng', 'Tổng thu nhập', 'Thuế', 'Bảo hiểm', 'Khấu trừ khác', 'Thực nhận'], ',', '"', '');
+                fputcsv($f, ['Kỳ lương', 'Mã NV', 'Họ tên', 'Ngày công', 'Lương cơ bản', 'Lương theo công', 'Phụ cấp', 'Thưởng khác', 'Tổng thu nhập', 'Thuế', 'Bảo hiểm', 'Khấu trừ khác', 'Thực nhận', 'Thưởng chuyên cần', 'Phép năm hưởng lương (ngày)', 'Nghỉ không lương (ngày)', 'Nghỉ ốm (ngày)', 'Vắng chưa có phép được duyệt (ngày)', 'Thiếu giờ đi làm (giờ)'], ',', '"', '');
                 foreach ($rows as $row) {
                     // Không lấy tên/lương cơ bản hiện tại: hồ sơ có thể đổi sau khi chốt.
                     $values = [$thang, $row->employee_code_snapshot ?? '', $row->employee_name ?? '',
                         $row->paid_days, $row->base_salary_snapshot, $row->earned_salary,
                         $row->allowance, $row->bonus, $row->gross_salary,
-                        $row->tax, $row->insurance, $row->other_deductions, $row->net_salary];
+                        $row->tax, $row->insurance, $row->other_deductions, $row->net_salary, $row->attendance_bonus ?? 0];
+                    $detail=json_decode($row->calculation_detail??'{}',true);
+                    foreach(['annual_leave_days','unpaid_leave_days','sick_leave_days','unapproved_absence_days','short_hours'] as $key) $values[]=$detail['summary'][$key]??'';
                     fputcsv($f, array_map([$this, 'oAnToan'], $values), ',', '"', '');
                 }
             } finally {

@@ -26,6 +26,7 @@ class LuongController extends Controller
     }
     public function tao(Request $r, LuongService $s) { $data=$r->validate(['month'=>'required|date_format:Y-m|after_or_equal:2000-01|before_or_equal:2100-12']); $s->taoKy($data['month'],$r->user()->id); return to_route('payroll.payrolls',['month'=>$data['month']])->with('success','Đã tạo kỳ lương.'); }
     public function tinh(Request $r,int $id,LuongService $s) { $s->tinh($id,$r->user()->id); return back()->with('success','Đã tính lương từ dữ liệu công và phép đã duyệt.'); }
+    public function chinhSach(Request $r,int $id,LuongService $s) { $s->apDungChinhSach($id,$r->user()->id); return back()->with('success','Đã áp dụng cấu hình hiện tại và tính lại lương. Cần kiểm tra lại trước khi chốt.'); }
     public function duyet(Request $r,int $id,LuongService $s) { $s->duyet($id,$r->user()->id); return back()->with('success','Đã xác nhận kiểm tra kỳ lương.'); }
     public function chot(Request $r,int $id,LuongService $s) { $s->chot($id,$r->user()->id); return back()->with('success','Đã chốt và phát hành phiếu lương cho nhân viên.'); }
     public function chiTiet(BangLuong $bangLuong) { $bangLuong->load('nhanVien'); return view('admin.chi-tiet-luong',['luong'=>$bangLuong,'ky'=>DB::table('payroll_periods')->find($bangLuong->period_id)]); }

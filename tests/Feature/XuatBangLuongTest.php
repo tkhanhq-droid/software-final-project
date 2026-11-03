@@ -56,7 +56,7 @@ class XuatBangLuongTest extends TestCase
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $rows = $this->docCsv($response->streamedContent());
         $this->assertCount(3, $rows);
-        $this->assertSame(['Kỳ lương', 'Mã NV', 'Họ tên', 'Ngày công', 'Lương cơ bản', 'Lương theo công', 'Phụ cấp', 'Thưởng', 'Tổng thu nhập', 'Thuế', 'Bảo hiểm', 'Khấu trừ khác', 'Thực nhận'], $rows[0]);
+        $this->assertSame(['Kỳ lương', 'Mã NV', 'Họ tên', 'Ngày công', 'Lương cơ bản', 'Lương theo công', 'Phụ cấp', 'Thưởng khác', 'Tổng thu nhập', 'Thuế', 'Bảo hiểm', 'Khấu trừ khác', 'Thực nhận', 'Thưởng chuyên cần', 'Phép năm hưởng lương (ngày)', 'Nghỉ không lương (ngày)', 'Nghỉ ốm (ngày)', 'Vắng chưa có phép được duyệt (ngày)', 'Thiếu giờ đi làm (giờ)'], $rows[0]);
         $this->assertSame('2026-09', $rows[2][0]);
         $this->assertSame($oldCode, $rows[2][1]);
         $this->assertSame('Nguyễn An, "A"', $rows[2][2]);

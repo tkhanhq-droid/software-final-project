@@ -15,7 +15,7 @@ class NghiepVuHoanChinhTest extends TestCase
     protected function setUp(): void { parent::setUp(); $this->travelTo(\Carbon\Carbon::parse('2026-11-02 18:00:00')); }
     private function cong(NhanVien $nv,string $day='2026-10-01',int $hours=8): void
     {
-        ChamCong::create(['employee_id'=>$nv->id,'work_date'=>$day,'check_in'=>$day.' 08:00:00','check_out'=>$day.' '.sprintf('%02d:00:00',8+$hours),'total_hours'=>$hours]);
+        ChamCong::create(['employee_id'=>$nv->id,'work_date'=>$day,'check_in'=>$day.' 08:00:00','check_out'=>$day.' '.sprintf('%02d:00:00',8+$hours+($hours>4?1:0)),'total_hours'=>$hours]);
     }
     private function don(NhanVien $nv,string $day='2026-10-02'): DonNghiPhep
     {
@@ -69,7 +69,7 @@ class NghiepVuHoanChinhTest extends TestCase
     }
     public function test_luong_lien_thong_cong_phep_dieu_chinh_chot_phieu_va_khoa(): void
     {
-        $nv=$this->taoNhanVien(VaiTro::NHAN_VIEN,['base_salary'=>26000000]);
+        $nv=$this->taoNhanVien(VaiTro::NHAN_VIEN,['base_salary'=>22000000]);
         $hr=$this->taoNhanVien(VaiTro::HR); $admin=$this->taoNhanVien(VaiTro::PAYROLL);
         $this->cong($nv); $this->cong($nv,'2026-10-02',4);
         $don=$this->don($nv); app(NghiPhepService::class)->xuLy($hr,$don,'APPROVED','Đồng ý');
@@ -97,7 +97,7 @@ class NghiepVuHoanChinhTest extends TestCase
     }
     public function test_sua_nguon_buoc_tinh_lai_khong_chot_so_lieu_cu(): void
     {
-        $nv=$this->taoNhanVien(VaiTro::NHAN_VIEN,['base_salary'=>26000000]); $hr=$this->taoNhanVien(VaiTro::HR); $admin=$this->taoNhanVien(VaiTro::PAYROLL);
+        $nv=$this->taoNhanVien(VaiTro::NHAN_VIEN,['base_salary'=>22000000]); $hr=$this->taoNhanVien(VaiTro::HR); $admin=$this->taoNhanVien(VaiTro::PAYROLL);
         $this->cong($nv); $s=app(LuongService::class); $id=$s->taoKy('2026-10',$admin->id); $s->tinh($id,$admin->id); $s->duyet($id,$admin->id);
         $this->actingAs($hr)->post('/hr/attendance',['employee_id'=>$nv->id,'work_date'=>'2026-10-01','check_in'=>'08:00','check_out'=>'12:00','reason'=>'Chỉnh đúng giờ thực tế'])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertDatabaseHas('payroll_periods',['id'=>$id,'status'=>'DRAFT']);
@@ -108,12 +108,12 @@ class NghiepVuHoanChinhTest extends TestCase
     }
     public function test_thieu_gio_khau_tru_am_va_ky_chua_ket_thuc_bi_chan(): void
     {
-        $nv=$this->taoNhanVien(VaiTro::NHAN_VIEN,['base_salary'=>26000000]); $admin=$this->taoNhanVien(VaiTro::PAYROLL);
+        $nv=$this->taoNhanVien(VaiTro::NHAN_VIEN,['base_salary'=>21000000]); $admin=$this->taoNhanVien(VaiTro::PAYROLL);
         $id=app(LuongService::class)->taoKy('2026-11',$admin->id);
         $c=ChamCong::create(['employee_id'=>$nv->id,'work_date'=>'2026-11-02','check_in'=>'2026-11-02 08:00:00']);
         $this->actingAs($admin)->post("/payroll/periods/$id/calculate")->assertSessionHasErrors('operation');
         $this->assertDatabaseCount('payrolls',0);
-        $c->update(['check_out'=>'2026-11-02 16:00:00','total_hours'=>8]);
+        $c->update(['check_out'=>'2026-11-02 17:00:00','total_hours'=>8]);
         $this->post("/payroll/periods/$id/calculate")->assertRedirect()->assertSessionHasNoErrors();
         $row=BangLuong::where('employee_id',$nv->id)->firstOrFail();
         $data=['allowance'=>0,'bonus'=>0,'tax'=>0,'insurance'=>0,'other_deductions'=>2000000,'adjustment_note'=>'Trừ quá nhiều'];
@@ -127,14 +127,14 @@ class NghiepVuHoanChinhTest extends TestCase
     {
         $admin=$this->taoNhanVien(VaiTro::PAYROLL); $nv=$this->taoNhanVien();
         $id=app(LuongService::class)->taoKy('2026-10',$admin->id);
-        $this->actingAs($nv)->put('/payroll/settings',['company_name'=>'Test','standard_days'=>22,'hours_per_day'=>7])->assertForbidden();
+        $this->actingAs($nv)->put('/payroll/settings',['company_name'=>'Test','shift_start'=>'08:00','break_start'=>'12:00','break_end'=>'13:00','shift_end'=>'16:00','attendance_bonus'=>700000])->assertForbidden();
         foreach(["/payroll/periods/$id/calculate","/payroll/periods/$id/review","/payroll/periods/$id/finalize"] as $url) $this->post($url)->assertForbidden();
-        $this->actingAs($admin)->put('/payroll/settings',['company_name'=>'Test','standard_days'=>22,'hours_per_day'=>7])->assertRedirect()->assertSessionHasNoErrors();
+        $this->actingAs($admin)->put('/payroll/settings',['company_name'=>'Test','shift_start'=>'08:00','break_start'=>'12:00','break_end'=>'13:00','shift_end'=>'16:00','attendance_bonus'=>700000])->assertRedirect()->assertSessionHasNoErrors();
         $this->post('/payroll/periods',['month'=>'2026-11'])->assertRedirect()->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('payroll_periods',['month'=>10,'standard_days'=>26,'hours_per_day'=>8]);
-        $this->assertDatabaseHas('payroll_periods',['month'=>11,'standard_days'=>22,'hours_per_day'=>7]);
+        $this->assertDatabaseHas('payroll_periods',['month'=>10,'standard_days'=>22,'hours_per_day'=>8]);
+        $this->assertDatabaseHas('payroll_periods',['month'=>11,'standard_days'=>21,'hours_per_day'=>7]);
         $this->post('/payroll/periods',['month'=>'2026-11'])->assertSessionHasErrors('operation');
-        $this->put('/payroll/settings',['company_name'=>'Test','standard_days'=>0,'hours_per_day'=>0])->assertSessionHasErrors(['standard_days','hours_per_day']);
+        $this->put('/payroll/settings',['company_name'=>'Test','shift_start'=>'bad','attendance_bonus'=>-1])->assertSessionHasErrors(['shift_start','attendance_bonus']);
     }
     public function test_tai_khoan_mat_khau_va_bao_ve_admin_hr_cuoi(): void
     {
@@ -196,7 +196,7 @@ class NghiepVuHoanChinhTest extends TestCase
     }
     public function test_phep_trung_dung_mot_ngay_va_cong_ngay_cuoi_thang(): void
     {
-        $nv=$this->taoNhanVien(VaiTro::NHAN_VIEN,['base_salary'=>26000000]); $admin=$this->taoNhanVien(VaiTro::PAYROLL);
+        $nv=$this->taoNhanVien(VaiTro::NHAN_VIEN,['base_salary'=>22000000]); $admin=$this->taoNhanVien(VaiTro::PAYROLL);
         $this->travelTo(\Carbon\Carbon::parse('2026-10-15 10:00:00'));
         $data=['start_date'=>'2026-10-20','end_date'=>'2026-10-20','leave_type'=>'ANNUAL','reason'=>'Nghỉ phép một ngày'];
         $this->actingAs($nv)->post('/my/leave',$data)->assertRedirect()->assertSessionHasNoErrors();
@@ -210,6 +210,7 @@ class NghiepVuHoanChinhTest extends TestCase
     {
         $this->seed(\Database\Seeders\TuanHaiSeeder::class);
         $this->assertDatabaseCount('payroll_periods',3);
+        $this->assertSame(0, ChamCong::whereDate('work_date', now()->toDateString())->count());
         $this->assertSame(0,BangLuong::whereNull('period_id')->count());
         $admin=NhanVien::where('email','payroll@example.com')->firstOrFail();
         $row=BangLuong::first(); $old=$row->toArray();
