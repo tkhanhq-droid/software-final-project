@@ -1,17 +1,5 @@
 # Employee Payroll Management — Phần mềm quản lý nhân sự và tiền lương
 
-**Đề tài môn Công nghệ phần mềm — Laravel 12 / PHP 8.2+**  
-Bản này được chuẩn hóa từ source website và bộ khung Laravel đã có, **không viết lại nghiệp vụ và không thay đổi URL, tên route hay tên lớp hiện hành**. Dự án là phần mềm web, không phải ứng dụng desktop.
-
-## Bắt đầu
-
-- Mở **`docs/01_HUONG_DAN_CAI_DAT.md`** để cài và chạy trên XAMPP/VS Code.
-- Xem **`docs/02_KIEN_TRUC_VA_CHUYEN_DOI.md`** để hiểu các lớp, nguồn code và vai trò.
-- Xem **`docs/03_DANH_GIA_VA_CONG_VIEC_TIEP_THEO.md`** để nắm những gì đã làm, còn thiếu và kế hoạch tiếp.
-- Xem **`docs/04_CO_SO_DU_LIEU_VA_BAO_MAT.md`** để hiểu các bảng, mức bảo mật và giới hạn của chương trình.
-- Xem **`docs/08_CHUC_NANG_VA_DEMO.md`** cho quy trình nghiệp vụ đã có trong phiên bản website.
-- Xem **`docs/09_CHINH_SACH_TINH_LUONG.md`** cho công thức theo lịch tháng, nghỉ trưa, phép năm và thưởng chuyên cần (03/11/2026).
-
 ## Tính năng hiện có
 
 - Nhân viên: đăng nhập/đổi mật khẩu, chấm công, gửi/hủy nghỉ phép, xem thông báo và phiếu lương đã chốt.
